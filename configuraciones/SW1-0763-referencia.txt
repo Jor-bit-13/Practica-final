@@ -1,0 +1,64 @@
+hostname SW1-0763
+no ip domain-lookup
+vlan 10
+ name USUARIOS
+exit
+vlan 999
+ name AISLADOS
+exit
+ip dhcp snooping
+ip dhcp snooping vlan 10
+no ip dhcp snooping information option
+ip arp inspection vlan 10
+interface GigabitEthernet0/0
+ description CONEXION-ROUTER
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ ip dhcp snooping trust
+ ip arp inspection trust
+ spanning-tree guard root
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ description PC-USUARIO
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ ip dhcp snooping limit rate 10
+ ip arp inspection limit rate 15
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface GigabitEthernet0/2
+ description KALI-LINUX
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ ip dhcp snooping limit rate 10
+ ip arp inspection limit rate 15
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface GigabitEthernet0/3
+ description PUERTO-NO-UTILIZADO
+ switchport mode access
+ switchport access vlan 999
+ switchport nonegotiate
+ shutdown
+exit
+interface Vlan10
+ ip address 7.63.0.2 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 7.63.0.1
