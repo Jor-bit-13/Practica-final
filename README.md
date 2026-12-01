@@ -86,7 +86,15 @@ El contador de descartes DHCP mostrado en la captura fue cero, de modo que la au
 
 DAI se habilitó en VLAN 10. Gi0/0 se configuró como confiable y los puertos de clientes como no confiables, con un límite de 15 paquetes ARP por segundo. DAI comprueba las asociaciones IP–MAC utilizando la tabla de DHCP Snooping.
 
-En la prueba de una dirección secundaria sin binding autorizado (`7.63.0.240`), Wireshark registró cinco solicitudes ARP procedentes de Kali. El contador de descartes pasó de 0 a 5 y los registros identificaron Gi0/2, VLAN 10. Se validó el filtrado de asociaciones no autorizadas; esta prueba no demuestra el envenenamiento de la caché ARP de PC1.
+En la prueba de una dirección secundaria sin binding autorizado (`7.63.0.240`), Wireshark registró cinco solicitudes ARP procedentes de Kali. El contador de descartes pasó de 0 a 5 y los registros identificaron Gi0/2, VLAN 10. Esta primera prueba validó el filtrado de asociaciones no autorizadas. En una segunda demostración, PC1 registró la IP del gateway (`7.63.0.1`) asociada a la MAC de Kali (`00:0c:29:b7:47:16`) en lugar de la MAC legítima del router (`c0:01:09:38:00:00`). La terminal de Kali mostró respuestas ARP de suplantación. Con DAI activo, el contador registró 310 descartes acumulados y los registros identificaron respuestas ARP inválidas procedentes de Gi0/2; el contador incluye también otros descartes ARP, por lo que no representa exclusivamente respuestas de suplantación.
+
+![Tabla ARP alterada de PC1](imagenes/33-arp-spoofing-pc1.png)
+
+![Demostración ARP desde Kali](imagenes/34-arp-spoofing-kali.png)
+
+![Estadísticas de DAI](imagenes/35-dai-estadisticas-ataque.png)
+
+![Registros de descartes](imagenes/36-dai-registros-ataque.png)
 
 **Asociación ARP legítima del gateway**
 
@@ -112,7 +120,21 @@ En la prueba de una dirección secundaria sin binding autorizado (`7.63.0.240`),
 
 Se habilitó Port Security en Gi0/1 y Gi0/2, con un máximo de dos direcciones MAC, aprendizaje sticky y acción shutdown. Gi0/2 tenía dos MAC aprendidas. Durante la prueba de una tercera dirección MAC, el switch registró una violación y cambió el estado a Secure-shutdown. El puerto apareció en err-disabled con motivo `psecure-violation`.
 
-Después de restablecer la MAC original de Kali y recuperar el puerto, Gi0/2 volvió a connected y se recuperaron los bindings. Esta prueba verifica el límite de direcciones MAC; no equivale a una demostración de saturación completa de la tabla mediante MAC Flooding.
+Después de restablecer la MAC original de Kali y recuperar el puerto, Gi0/2 volvió a connected y se recuperaron los bindings. Posteriormente se realizó una prueba limitada de MAC Flooding de 20 paquetes en el segmento aislado. Sin Port Security en Gi0/2, la tabla de VLAN 10 mostró 22 entradas dinámicas y una estática (23 en total). Tras restaurar Port Security y repetir la prueba, Gi0/2 registró una violación, pasó a Secure-shutdown y quedó en err-disabled por `psecure-violation`. La prueba demuestra aprendizaje de múltiples direcciones y el bloqueo por exceso del límite, sin saturar por completo la tabla MAC.
+
+![Prueba inicial de MAC Flooding](imagenes/37-mac-flooding-kali.png)
+
+![Tabla MAC tras la prueba](imagenes/38-mac-flooding-tabla.png)
+
+![Restauración de Port Security](imagenes/40-port-security-restaurado.png)
+
+![Segunda prueba con protección](imagenes/39-mac-flooding-con-proteccion.png)
+
+![Violación de Port Security](imagenes/41-mac-flooding-violacion.png)
+
+![Estado err-disabled](imagenes/42-mac-flooding-err-disabled.png)
+
+![Registro del bloqueo](imagenes/43-mac-flooding-log.png)
 
 **Estado inicial de Port Security**
 
@@ -175,4 +197,4 @@ El modo de violación shutdown de Port Security corresponde al valor predetermin
 
 ## Conclusión
 
-Las pruebas documentadas verifican la conectividad base, el aprendizaje de bindings DHCP, el descarte de solicitudes ARP no autorizadas, la violación de Port Security y la activación de BPDU Guard. También se verificó la configuración de Root Guard, DTP y el puerto aislado. Se observó un aviso de incompatibilidad de dúplex entre el router y el switch; las pruebas de conectividad realizadas fueron satisfactorias.
+Las pruebas documentadas verifican la conectividad base, el aprendizaje de bindings DHCP, la alteración de la tabla ARP y el descarte de tráfico ARP inválido, el aprendizaje de múltiples MAC y la violación de Port Security y la activación de BPDU Guard. También se verificó la configuración de Root Guard, DTP y el puerto aislado. Se observó un aviso de incompatibilidad de dúplex entre el router y el switch; las pruebas de conectividad realizadas fueron satisfactorias.
