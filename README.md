@@ -166,7 +166,12 @@ Para verificar BPDU Guard, se utilizó temporalmente un switch EtherSwitch adici
 
 ## Configuraciones
 
-La carpeta [configuraciones](configuraciones/) contiene referencias de los comandos de configuración empleados; no son exportaciones del running-config de los equipos.
+La carpeta [configuraciones](configuraciones/) contiene las configuraciones transcritas de las capturas de `show running-config` de ambos equipos. Se conservaron las líneas de configuración visibles y se normalizaron los separadores `!`.
+
+- [R1-0763.txt](configuraciones/R1-0763.txt)
+- [SW1-0763.txt](configuraciones/SW1-0763.txt)
+
+El modo de violación shutdown de Port Security corresponde al valor predeterminado y se verifica en las capturas de estado. Las VLAN se documentan también mediante `show vlan brief`.
 
 ## Conclusión
 
