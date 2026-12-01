@@ -19,6 +19,12 @@ flowchart TD
     S -.-|"Gi0/3 · shutdown"| V["VLAN 999 · AISLADOS"]
 ```
 
+**Topología del laboratorio en GNS3**
+
+![Topología con nombre, matrícula y direccionamiento](imagenes/27-topologia-final.png)
+
+La captura documenta el diseño y la identificación de los equipos; estos aparecen detenidos en ese momento.
+
 ### Direccionamiento
 
 Red de laboratorio: `7.63.0.0/24`, derivada de los últimos cuatro dígitos de la matrícula (0763). Se mantiene en un segmento virtual aislado, sin conexión a redes externas. Máscara: `255.255.255.0`.
@@ -185,6 +191,30 @@ Para verificar BPDU Guard, se utilizó temporalmente un switch EtherSwitch adici
 **Registro err-disable por BPDU Guard**
 
 ![Registro err-disable por BPDU Guard](imagenes/24-bpduguard-err-disabled.png)
+
+## Verificación final de las protecciones
+
+Las siguientes capturas documentan el estado de la red después de la recuperación de los puertos, antes de las demostraciones adicionales de ARP Spoofing y MAC Flooding.
+
+**Estado de los puertos y VLAN 999**
+
+![Estado de puertos](imagenes/28-estado-final-puertos.png)
+
+**Port Security: límite de dos MAC y acción shutdown**
+
+![Port Security](imagenes/29-port-security-final.png)
+
+**Bindings DHCP de ambos clientes**
+
+![Bindings](imagenes/30-bindings-final.png)
+
+**Estadísticas DAI: 162 paquetes reenviados y 5 descartados**
+
+![Estadísticas DAI](imagenes/31-dai-estadisticas-final.png)
+
+**PortFast y BPDU Guard habilitados en Gi0/2**
+
+![BPDU Guard](imagenes/32-bpduguard-final.png)
 
 ## Configuraciones
 
